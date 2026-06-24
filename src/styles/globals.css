@@ -526,8 +526,13 @@ body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
 }
+.story-content::-webkit-scrollbar { width: 3px; }
+.story-content::-webkit-scrollbar-track { background: transparent; }
+.story-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
 .story-title { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; margin-bottom: 10px; }
 .story-body  { font-size: 1.04rem; font-weight: 600; line-height: 1.6; color: rgba(255,255,255,0.88); margin-bottom: 10px; }
 .story-highlight {
