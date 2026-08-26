@@ -1,48 +1,39 @@
 // scripts/clean_audio.js
-//
-// Repository hygiene utility: deletes any .mp3 files in
-// public/assets/audio/ that are no longer referenced by audioMap.js
-// (e.g. after narration text was changed or removed).
-//
-// Usage: node scripts/clean_audio.js
+// Scans public/assets/audio/ and removes any .mp3 files not referenced in src/utils/audioMap.js
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUDIO_DIR = path.join(__dirname, '..', 'public', 'assets', 'audio');
-const MAP_PATH = path.join(__dirname, '..', 'src', 'utils', 'audioMap.js');
 
 async function main() {
-  if (!fs.existsSync(AUDIO_DIR)) {
-    console.log('ℹ️   No audio directory found — nothing to clean.');
+  const audioDir = './public/assets/audio';
+  if (!fs.existsSync(audioDir)) {
+    console.log("No audio directory found at ./public/assets/audio");
     return;
   }
 
-  const mapUrl = `file://${MAP_PATH.replace(/\\/g, '/')}?t=${Date.now()}`;
-  const { audioMap } = await import(mapUrl);
+  let audioMapModule;
+  try {
+    audioMapModule = await import('../src/utils/audioMap.js');
+  } catch (e) {
+    console.error("Could not import src/utils/audioMap.js:", e.message);
+    return;
+  }
 
-  const validFilenames = new Set(
-    Object.values(audioMap).map((p) => path.basename(p))
-  );
+  const validPaths = new Set(Object.values(audioMapModule.audioMap || {}));
+  const validFiles = new Set([...validPaths].map(p => path.basename(p)));
 
-  const files = fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith('.mp3'));
+  const diskFiles = fs.readdirSync(audioDir);
   let removed = 0;
 
-  for (const file of files) {
-    if (!validFilenames.has(file)) {
-      fs.unlinkSync(path.join(AUDIO_DIR, file));
-      console.log(`🗑   Removed orphaned file: ${file}`);
+  for (const file of diskFiles) {
+    if (file.endsWith('.mp3') && !validFiles.has(file)) {
+      fs.unlinkSync(path.join(audioDir, file));
+      console.log(`🗑️ Removed orphaned audio: ${file}`);
       removed++;
     }
   }
 
-  console.log(
-    removed > 0
-      ? `✅  Cleaned ${removed} orphaned file(s). ${validFilenames.size} active file(s) kept.`
-      : `✅  Nothing to clean — all ${files.length} file(s) are referenced in audioMap.js.`
-  );
+  console.log(`\n🧹 Cleanup complete! Removed ${removed} orphaned audio files.\n`);
 }
 
-main();
+main().catch(console.error);

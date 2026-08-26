@@ -1,0 +1,26 @@
+/* src/components/shared/FloatingNumbers.css */
+.floating-symbols-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.floating-symbol {
+  position: absolute;
+  bottom: -40px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  user-select: none;
+  animation: floatUpSlow linear infinite;
+}
+
+@keyframes floatUpSlow {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-110vh) rotate(360deg);
+  }
+}

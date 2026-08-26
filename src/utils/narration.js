@@ -1,85 +1,138 @@
 // src/utils/narration.js
-//
-// Semantic helper functions wrap narration text with an ElevenLabs
-// "style" tag. Every string here MUST exactly match the on-screen
-// text shown in UI components (1:1 parity) and the `phrases` array
-// in scripts/generate_audio.js, so audioMap.js lookups succeed.
+// Narration script builder for DivisionQuest
+// Strictly matches on-screen text 1:1
 
 export const say       = (text) => ({ text, style: 'statement' });
 export const ask       = (text) => ({ text, style: 'question' });
-export const cheer     = (text) => ({ text, style: 'encouragement' });
+export const cheer     = (text) => ({ text, style: 'celebration' });
 export const emphasize = (text) => ({ text, style: 'emphasis' });
 export const think     = (text) => ({ text, style: 'thinking' });
-export const celebrate = (text) => ({ text, style: 'celebration' });
 export const instruct  = (text) => ({ text, style: 'instruction' });
+export const encourage = (text) => ({ text, style: 'encouragement' });
 
-export {
-  VOICE_SETTINGS,
-  VOICE_ID,
-  VOICE_MODEL,
-} from '../config/audio.config.js';
-
-// ─── INTRO ────────────────────────────────────────────────────────────────
-export function introNarration() {
-  return [cheer("Let's learn to divide using multiplication facts you already know!")];
-}
-
-// ─── WONDER ──────────────────────────────────────────────────────────────
-// Narrates the EXACT question + subtext shown on screen (built from the
-// WONDER_QUESTIONS entry itself) so audio/visual text can never drift apart.
-export function wonderHookNarration(wonder) {
-  if (!wonder) return [];
+export function wonderNarration() {
   return [
-    cheer(`Hmm, I wonder! ${wonder.question}`),
-    think(wonder.subtext),
+    say("Welcome to DivisionQuest! Let's investigate the big division mystery!"),
+    say("Max has twelve juicy mangoes at his fruit stand, arranged neatly into three equal rows."),
+    ask("How many mangoes are in each row, and how can multiplication facts help us divide in a flash?"),
+    cheer("Let's investigate how equal sharing and fact families work!"),
   ];
 }
 
-// ─── STORY — "Max's Mango Muddle" ─────────────────────────────────────────
-// Each entry is the single narrated segment for that slide and is set to be
-// word-for-word identical to that slide's story-body paragraph (PRD §13:
-// "every slide is read aloud in full, word-for-word matching the body text").
-export const storyNarrations = {
-  divisionFacts: [
-    say("Max stacked his mangoes into neat equal rows at his fruit stand this morning — but now a customer wants to know how many mangoes are in each row, and Max has forgotten! He only remembers there are 12 mangoes in total, arranged into 3 equal rows."),
-    say('Sophie grins. "We already know 3 times 4 equals 12 from multiplication practice! If 3 equal rows make 12 in total, then each row must have 4 mangoes — because 3 groups of 4 make 12!"'),
-    say('Flip the Fox hops onto the stand. "Multiplication and division are best friends — they always travel in a family! If 3 times 4 equals 12, then 12 divided by 3 equals 4 AND 12 divided by 4 equals 3. Same three numbers — just flipped around!"'),
-    celebrate('Max beams and quickly tells his customer: "4 mangoes in every row!" He hands Sophie a mango as a thank-you. "Now I\'ll just flip my multiplication facts instead of recounting every time!"'),
-  ],
-};
+export function storyNarration(panel) {
+  const scripts = [
+    [
+      say("Max stacked his fresh mangoes into neat equal rows at his fruit stand this morning."),
+      say("A customer wants to know how many mangoes are in each row, and Max has forgotten!"),
+      think("He only remembers there are twelve mangoes in total, arranged into three equal rows."),
+      ask("How many mangoes are in each row?"),
+    ],
+    [
+      say("Sophie grins and steps up to help."),
+      say("We already know three times four equals twelve from our multiplication practice!"),
+      say("If three equal rows make twelve in total, then each row must have four mangoes — because three groups of four make twelve!"),
+      cheer("Three times four equals twelve, so twelve divided by three equals four!"),
+    ],
+    [
+      say("Flip the Fox hops onto the fruit stand with a big smile."),
+      say("Multiplication and division are best friends — they always travel in a fact family!"),
+      say("If three times four equals twelve, then twelve divided by three equals four, AND twelve divided by four equals three."),
+      cheer("Same three numbers — just flipped around!"),
+    ],
+    [
+      say("Max beams proudly and tells his happy customer: There are four mangoes in every row!"),
+      say("He hands Sophie a ripe mango as a thank-you."),
+      say("Now I'll just flip my multiplication facts whenever I need to divide!"),
+      cheer("Multiplication facts — the fast, super secret way to divide!"),
+    ],
+  ];
 
-// ─── SIMULATE ────────────────────────────────────────────────────────────
-const SIMULATION_NARRATIONS = [
-  [instruct('Station one — Split and Share! Tap to deal objects equally into each basket. Once every object is placed, tell us how many ended up in each one. Let\'s go!')],
-  [instruct('Station two — Flip the Fact! Look at the fact family triangle. Find the missing number to complete the family. Look carefully!')],
-  [instruct('Final station — Division Sentence! You will see a division sentence with one blank. Think of the matching multiplication fact first, then use the number pad to fill it in. You\'ve got this!')],
-];
-
-export function simulationStationNarration(stationIndex) {
-  return SIMULATION_NARRATIONS[stationIndex] ?? [];
+  return scripts[panel] || scripts[0];
 }
 
-// ─── PLAY ─────────────────────────────────────────────────────────────────
-export const CORRECT_NARRATIONS = [
-  cheer("Excellent! You've got it!"),
-  cheer('Brilliant! Keep going!'),
-  cheer("That's exactly right! Well done!"),
-];
+export function simStationIntro(stationIdx) {
+  const intros = [
+    [
+      instruct("Welcome to Station A — Equal Sharing Bakery Lab!"),
+      instruct("Deal cookies equally into each plate. Tap cookies to distribute them, verify that each plate has the exact same number, and complete the division sentence!"),
+    ],
+    [
+      instruct("Welcome to Station B — Array Box Packing Lab!"),
+      instruct("Arrange the chocolate treats into equal rows and columns to fit inside the gift box. See how rows times columns equals total!"),
+    ],
+    [
+      instruct("Welcome to Station C — Frog Jump Number Line Lab!"),
+      instruct("Hop backwards from the starting number down to zero in equal leaps. Count the hops to see that division is repeated subtraction!"),
+    ],
+    [
+      instruct("Welcome to Station D — Fact Family Triangle Detective!"),
+      instruct("Investigate the mystery number triangle! Find the missing family member and unlock both matching division equations!"),
+    ],
+  ];
 
-export const WRONG_NARRATIONS = [
-  think('Not quite, but good try! Remember to flip the multiplication fact.'),
-  think('Almost! Check the fact family carefully and try again.'),
-];
+  return intros[stationIdx] || intros[0];
+}
 
-export function bossBattleNarration() {
-  return [emphasize('The Boss Battle begins! Answer the questions correctly to defeat the boss and claim your Division Master trophy!')];
+export function playQuestionNarration(questionText) {
+  return [
+    ask(questionText)
+  ];
+}
+
+export function playCorrectNarration(streak = 1) {
+  if (streak >= 5) {
+    return [cheer("Incredible streak! You are unstoppable! 🔥")];
+  }
+  if (streak >= 3) {
+    return [cheer("Awesome! Three in a row! ⭐")];
+  }
+  return [cheer("Spot on! That's correct! 🎉")];
+}
+
+export function playWrongNarration() {
+  return [
+    think("Not quite — check the hint, flip the multiplication fact, and try again! 💡")
+  ];
+}
+
+export function playHint1Narration() {
+  return [
+    encourage("Here's your first hint! Think about the related multiplication fact.")
+  ];
+}
+
+export function playHint2Narration() {
+  return [
+    encourage("Here's your final clue! Divide the total by the number of groups.")
+  ];
+}
+
+export function districtCompleteNarration() {
+  return [
+    cheer("World Complete! Spectacular job on this division district! 🌟")
+  ];
+}
+
+export function bossStartNarration() {
+  return [
+    emphasize("The Boss Battle begins! Answer correctly to defeat the boss and claim your badge!")
+  ];
 }
 
 export function bossWinNarration() {
-  return [celebrate('You defeated the boss! The Golden Division Trophy is yours!')];
+  return [
+    cheer("Victory! You defeated the boss and claimed the World Badge! 👑")
+  ];
 }
 
-// ─── REFLECT ────────────────────────────────────────────────────────────
-export function reflectIntroNarration() {
-  return [say("Let's see how far you've come on your division journey!")];
+export function reflectNarration() {
+  return [
+    say("Welcome to the Reflect Phase! Let's review the key division concepts and check your scorecard! 📓")
+  ];
+}
+
+export function reflectCompleteNarration() {
+  return [
+    cheer("Outstanding! You have mastered division, equal sharing, arrays, and fact families! You are a true Division Grand Master! 🏆")
+  ];
 }
